@@ -5,6 +5,7 @@ Upload a lecture video and get:
 1. **Transcript** with timestamps (`.txt`, `.srt`, `.json`): Thai speech with English terms
 2. **Topic map**: which part of the video covers which topic (start/end + subtopics)
 3. **Review notes**: things said wrong, misspoken, unclear or oversimplified, each with a timestamp, a quote and a suggested correction
+4. **YouTube description** with chapter timestamps, ready to paste. It follows YouTube's chapter rules (starts at 0:00, at least 3 chapters, 10 s apart) and stays under the 5000-character limit. Put your file links in the "ข้อความ/ลิงก์" box (or `--youtube-extra`) and they go above the chapters.
 
 The notes are written in Thai. Transcription runs locally on your GPU (or CPU). The topic map and review notes come from the Claude API.
 
@@ -49,7 +50,9 @@ python -m lecture_notes lecture.mp4 --no-analysis            :: transcript only,
 python -m lecture_notes outputs\lecture\transcript.json      :: re-run analysis on a saved transcript
 ```
 
-Results go to `outputs/<video name>/`: `transcript.txt`, `transcript.srt`, `transcript.json`, `analysis.json`, `report.md`.
+Results go to `outputs/<video name>/`: `transcript.txt`, `transcript.srt`, `transcript.json`, `analysis.json`, `report.md`, `youtube-description.txt`.
+
+> Keep the repo in a short folder path such as `C:\lecture-notes` or your Desktop. In a very deep folder, Windows' 260-character path limit stops the NVIDIA library from loading; `--doctor` then reports "filename or extension is too long".
 Re-running on the same file reuses the saved transcript (use `--retranscribe` to redo it).
 
 ## Options

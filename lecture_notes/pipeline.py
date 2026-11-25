@@ -13,6 +13,7 @@ from .asr import AsrOptions, Segment, transcribe
 from .audio import extract_wav
 from .report import to_markdown
 from .transcript import TRANSCRIPT_SUFFIXES, load_transcript, to_json, to_srt, to_txt
+from .youtube import build_description
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "outputs"
@@ -27,6 +28,7 @@ class RunOptions:
     claude_model: str = "claude-opus-5-5"
     effort: str = "high"
     context: str = ""
+    youtube_extra: str = ""  # links etc. placed above the chapters in the YouTube description
     api_key: str | None = None
     out_dir: Path = DEFAULT_OUT
     reuse_transcript: bool = True
@@ -94,7 +96,10 @@ def run(src: str | Path, opts: RunOptions, progress: ProgressFn = lambda f, m: N
         (out / "analysis.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
         markdown = to_markdown(result, source_name=src.name, asr_info=asr_info)
         (out / "report.md").write_text(markdown, encoding="utf-8")
+        (out / "youtube-description.txt").write_text(
+            build_description(result, opts.youtube_extra), encoding="utf-8")
         files["analysis.json"] = out / "analysis.json"
         files["report.md"] = out / "report.md"
+        files["youtube-description.txt"] = out / "youtube-description.txt"
     progress(1.0, f"Done - files in {out}")
     return RunResult(out, files, markdown, segments)

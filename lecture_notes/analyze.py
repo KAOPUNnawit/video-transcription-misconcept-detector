@@ -22,10 +22,14 @@ ISSUE_TYPES = ["factual_error", "misspoken", "unclear", "oversimplified", "incon
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["title", "overview", "topics", "issues"],
+    "required": ["title", "overview", "youtube_summary", "hashtags", "topics", "issues"],
     "properties": {
         "title": {"type": "string", "description": "Lecture title in Thai"},
         "overview": {"type": "string", "description": "3-6 sentence Thai summary of the whole lecture"},
+        "youtube_summary": {"type": "string",
+                            "description": "1-2 sentence Thai hook for the YouTube description"},
+        "hashtags": {"type": "array", "items": {"type": "string"},
+                     "description": "5-10 hashtags, Thai or English, without spaces"},
         "topics": {
             "type": "array",
             "items": {
@@ -80,7 +84,9 @@ in English where a Thai student would expect them.
 Produce:
 1. A topic map: the lecture's main topics in order, each with start/end time, a short title, a \
 1-3 sentence summary, and subtopics with the time each one starts. Topics should cover the whole \
-lecture without gaps; an intro or off-topic segment is its own topic.
+lecture without gaps; an intro or off-topic segment is its own topic. These titles also become \
+YouTube chapters, so keep each title short (under 60 characters) and give subtopics where a \
+viewer would want to jump, at least 10 seconds apart.
 2. Issues: statements a careful subject-matter expert would flag -
    - factual_error: scientifically/medically wrong
    - misspoken: the speaker clearly said the wrong word (e.g. left for right, increase for decrease)

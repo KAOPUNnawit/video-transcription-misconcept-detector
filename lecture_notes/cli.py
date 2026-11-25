@@ -44,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--claude-model", default="claude-opus-5-5", choices=list(CLAUDE_MODELS))
     p.add_argument("--effort", default="high", choices=EFFORTS)
     p.add_argument("--context", default="", help="e.g. 'Physiology lecture for 2nd-year med students'")
+    p.add_argument("--youtube-extra", default="",
+                   help="text/links to put above the chapters in youtube-description.txt")
     p.add_argument("--retranscribe", action="store_true", help="ignore a cached transcript")
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
     a = p.parse_args(argv)
@@ -59,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
                        beam_size=a.beam_size, batch_size=a.batch_size, chunk_length=a.chunk_length,
                        compute_type=a.compute_type, vad=not a.no_vad),
         analyze=not a.no_analysis, claude_model=a.claude_model, effort=a.effort,
-        context=a.context, out_dir=a.out, reuse_transcript=not a.retranscribe,
+        context=a.context, youtube_extra=a.youtube_extra, out_dir=a.out, reuse_transcript=not a.retranscribe,
     )
     last = [-1.0]
 

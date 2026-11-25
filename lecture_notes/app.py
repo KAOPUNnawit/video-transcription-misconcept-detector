@@ -28,7 +28,7 @@ def _hardware_summary() -> str:
 
 
 def _process(upload, local_path, context, backend, model, language, prompt, beam, batch,
-             reuse, do_analyze, claude_model, effort, api_key, progress=gr.Progress()):
+             reuse, do_analyze, claude_model, effort, api_key, yt_extra, progress=gr.Progress()):
     src = (local_path or "").strip().strip('"') or upload
     if not src:
         raise gr.Error("อัปโหลดไฟล์ หรือวาง path ของไฟล์ก่อน")
@@ -42,7 +42,7 @@ def _process(upload, local_path, context, backend, model, language, prompt, beam
         asr=AsrOptions(backend=backend, model=model, language=language, prompt=prompt,
                        beam_size=int(beam), batch_size=int(batch)),
         analyze=do_analyze, claude_model=claude_model, effort=effort, context=context,
-        api_key=api_key or None, reuse_transcript=reuse,
+        youtube_extra=yt_extra or "", api_key=api_key or None, reuse_transcript=reuse,
     )
     try:
         result = run(src, opts, lambda f, m: progress(f, desc=m))
@@ -54,7 +54,10 @@ def _process(upload, local_path, context, backend, model, language, prompt, beam
     report = result.markdown or (
         "### ถอดเสียงเสร็จแล้ว\n\nไม่ได้วิเคราะห์ด้วย Claude - ดาวน์โหลดไฟล์ทรานสคริปต์ด้านล่าง\n\n```\n"
         + "\n".join(f"{s.start:8.1f}s  {s.text}" for s in result.segments[:40]) + "\n...\n```")
-    return report, [str(p) for p in result.files.values()], f"บันทึกไฟล์ไว้ที่ `{result.out_dir}`"
+    yt_path = result.files.get("youtube-description.txt")
+    yt_text = yt_path.read_text(encoding="utf-8") if yt_path else ""
+    return (report, [str(p) for p in result.files.values()],
+            f"บันทึกไฟล์ไว้ที่ `{result.out_dir}`", yt_text)
 
 
 def build() -> gr.Blocks:
@@ -88,17 +91,21 @@ def build() -> gr.Blocks:
                     effort = gr.Dropdown(EFFORTS, value="high", label="Effort (สูง = ละเอียดขึ้น แพงขึ้น)")
                     api_key = gr.Textbox(label="Anthropic API key (เว้นว่างถ้าตั้ง ANTHROPIC_API_KEY แล้ว)",
                                          type="password")
+                    yt_extra = gr.Textbox(label="ข้อความ/ลิงก์ใน YouTube description (วางไว้เหนือ chapters)",
+                                          placeholder="📎 ไฟล์เรียน: https://...", lines=2)
                 go = gr.Button("เริ่ม", variant="primary")
             with gr.Column(scale=2):
                 status = gr.Markdown()
+                yt_out = gr.Textbox(label="YouTube description (คัดลอกไปวางได้เลย)", lines=8,
+                                    max_lines=30, buttons=["copy"])
                 report = gr.Markdown(label="รายงาน")
                 files = gr.File(label="ดาวน์โหลด", file_count="multiple")
 
         backend.change(lambda b: gr.Dropdown(choices=_model_choices(b), value="large-v3"), backend, model)
         go.click(_process,
                  [upload, local_path, context, backend, model, language, prompt, beam, batch,
-                  reuse, do_analyze, claude_model, effort, api_key],
-                 [report, files, status])
+                  reuse, do_analyze, claude_model, effort, api_key, yt_extra],
+                 [report, files, status, yt_out])
     return demo
 
 
