@@ -5,7 +5,7 @@ Upload a lecture video and get:
 1. **Transcript** with timestamps (`.txt`, `.srt`, `.json`): Thai speech with English terms
 2. **Topic map**: which part of the video covers which topic (start/end + subtopics)
 3. **Review notes**: things said wrong, misspoken, unclear or oversimplified, each with a timestamp, a quote and a suggested correction
-4. **YouTube description** with chapter timestamps, ready to paste. It follows YouTube's chapter rules (starts at 0:00, at least 3 chapters, 10 s apart) and stays under the 5000-character limit. Put your file links in the "ข้อความ/ลิงก์" box (or `--youtube-extra`) and they go above the chapters.
+4. **YouTube description**, ready to paste: Claude writes a short intro, chapter timestamps picked for viewers, and hashtags. The app then enforces YouTube's rules on the result: chapters start at 0:00, at least 3, 10 s apart; no `<` or `>` anywhere (YouTube rejects them, so arrows and comparisons become → ≤ ≥ ＜ ＞); under 5000 characters. Put your file links in the "ข้อความ/ลิงก์" box (or `--youtube-extra`) and they go above the chapters.
 
 The notes are written in Thai. Transcription runs locally on your GPU (or CPU). The topic map and review notes come from the Claude API.
 
@@ -87,8 +87,8 @@ video ──PyAV──► 16 kHz WAV ──► faster-whisper (CUDA/CPU) ─┐
 - `lecture_notes/audio.py`: streams the audio track out of any video (no ffmpeg install needed)
 - `lecture_notes/asr.py`: the backends; `models.py`: model presets.
   After batched decoding, a repair pass re-decodes any segment that is a Whisper repetition loop (e.g. "แคลเซียมแคลเซียมแคลเซียม…") or an echo of the hint prompt over silence. The thresholds are tuned for Thai, which compresses better than English.
-- `lecture_notes/analyze.py`: prompt and JSON schema for topics and issues; server-side refusal fallback is enabled
-- `lecture_notes/report.py`: Thai Markdown report
+- `lecture_notes/analyze.py`: prompt and JSON schema for topics, the YouTube description and issues; server-side refusal fallback is enabled
+- `lecture_notes/report.py`: Thai Markdown report; `youtube.py`: assembles the YouTube description and enforces YouTube's rules
 - `lecture_notes/app.py`: Gradio UI; `cli.py`: command line
 
 ## วิธีใช้แบบย่อ (ภาษาไทย)
