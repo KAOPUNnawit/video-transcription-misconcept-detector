@@ -97,7 +97,8 @@ def run(src: str | Path, opts: RunOptions, progress: ProgressFn = lambda f, m: N
         markdown = to_markdown(result, source_name=src.name, asr_info=asr_info)
         (out / "report.md").write_text(markdown, encoding="utf-8")
         (out / "youtube-description.txt").write_text(
-            build_description(result, opts.youtube_extra), encoding="utf-8")
+            build_description(result, opts.youtube_extra, duration=segments[-1].end if segments else None),
+            encoding="utf-8")
         files["analysis.json"] = out / "analysis.json"
         files["report.md"] = out / "report.md"
         files["youtube-description.txt"] = out / "youtube-description.txt"
