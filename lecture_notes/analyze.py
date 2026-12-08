@@ -143,6 +143,10 @@ likely said. Never report pure transcription noise as factual_error or misspoken
 - In each issue, quote a few words as transcribed, explain the problem, and give the correct \
 version a lecturer could say instead.
 - Sort issues by time.
+- One fact per sentence or line. Never join separate facts with " · ", because readers take the \
+pieces as one fact. In summaries, problems and corrections, give each fact its own sentence. Each \
+"• " line of the YouTube intro carries one point, and each chapter title names one part of the \
+lecture.
 """
 
 
